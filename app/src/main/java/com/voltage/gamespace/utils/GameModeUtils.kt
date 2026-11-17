@@ -97,10 +97,50 @@ class GameModeUtils @Inject constructor(private val context: Context) {
         return info.firstOrNull()?.activityInfo
     }
 
-    fun isAngleUsed(packageName: String?) = packageName?.let {
-        DeviceConfig.getString(DeviceConfig.NAMESPACE_GAME_OVERLAY, it, null)
-            ?.contains("useAngle=true")
+    fun isAngleUsed(packageName: String?) = packageName?.let { pkg ->
+        val index = angleSelection(Settings.Global.ANGLE_GL_DRIVER_SELECTION_PKGS)
+            .indexOf(pkg)
+        index >= 0 && angleSelection(Settings.Global.ANGLE_GL_DRIVER_SELECTION_VALUES)
+            .getOrNull(index) == ANGLE_DRIVER_ANGLE
     } ?: false
+
+    fun setAngleUsed(packageName: String, useAngle: Boolean) {
+        val packages = angleSelection(Settings.Global.ANGLE_GL_DRIVER_SELECTION_PKGS)
+            .toMutableList()
+        val values = angleSelection(Settings.Global.ANGLE_GL_DRIVER_SELECTION_VALUES)
+            .toMutableList()
+        val index = packages.indexOf(packageName)
+        if (index >= 0 && index >= values.size) return
+        if (useAngle) {
+            if (index >= 0) {
+                values[index] = ANGLE_DRIVER_ANGLE
+            } else {
+                packages.add(packageName)
+                values.add(ANGLE_DRIVER_ANGLE)
+            }
+        } else if (index >= 0) {
+            packages.removeAt(index)
+            values.removeAt(index)
+        } else {
+            return
+        }
+        Settings.Global.putString(
+            context.contentResolver,
+            Settings.Global.ANGLE_GL_DRIVER_SELECTION_PKGS,
+            packages.joinToString(",")
+        )
+        Settings.Global.putString(
+            context.contentResolver,
+            Settings.Global.ANGLE_GL_DRIVER_SELECTION_VALUES,
+            values.joinToString(",")
+        )
+    }
+
+    private fun angleSelection(key: String) =
+        Settings.Global.getString(context.contentResolver, key)
+            ?.split(",")
+            ?.filter { it.isNotEmpty() }
+            ?: emptyList()
 
     fun downscaleFactorOf(packageName: String?) = packageName?.let { pkg ->
         DeviceConfig.getString(DeviceConfig.NAMESPACE_GAME_OVERLAY, pkg, null)
@@ -115,6 +155,7 @@ class GameModeUtils @Inject constructor(private val context: Context) {
     companion object {
         const val defaultPreferredMode = GameManager.GAME_MODE_STANDARD
         const val ACTION_ANGLE_FOR_ANDROID = "android.app.action.ANGLE_FOR_ANDROID"
+        const val ANGLE_DRIVER_ANGLE = "angle"
 
         fun Context.describeGameMode(mode: Int) =
             resources.getStringArray(R.array.game_mode_names)[mode] ?: "Unsupported"

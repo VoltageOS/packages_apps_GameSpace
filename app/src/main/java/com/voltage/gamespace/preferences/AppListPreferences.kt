@@ -104,6 +104,7 @@ class AppListPreferences @JvmOverloads constructor(context: Context, attrs: Attr
         apps.removeIf { it.packageName == packageName }
         systemSettings.userGames = apps
         gameModeUtils.setIntervention(packageName, null)
+        gameModeUtils.setAngleUsed(packageName, false)
         updateAppList()
     }
 

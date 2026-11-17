@@ -45,9 +45,14 @@ data class GameConfig(val mode: Int, val downscaleFactor: Float, val useAngle: B
         var useAngle = false
         var downscale = NO_DOWNSCALE
 
-        fun build() = listOf(
-            GameConfig(GameManager.GAME_MODE_PERFORMANCE, downscale, useAngle),
-            GameConfig(GameManager.GAME_MODE_BATTERY, downscale, useAngle)
-        )
+        fun build(): List<GameConfig> {
+            val configs = listOf(
+                GameConfig(GameManager.GAME_MODE_PERFORMANCE, downscale, useAngle),
+                GameConfig(GameManager.GAME_MODE_BATTERY, downscale, useAngle)
+            )
+            useAngle = false
+            downscale = NO_DOWNSCALE
+            return configs
+        }
     }
 }
