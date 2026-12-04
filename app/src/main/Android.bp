@@ -54,8 +54,17 @@ android_app {
 
     required: [
         "ANGLE",
+        "android.software.game_service.features.xml",
         "privapp_whitelist_com.voltage.gamespace.xml"
     ],
+}
+
+prebuilt_etc_xml {
+    name: "android.software.game_service.features.xml",
+    src: "android.software.game_service.features.xml",
+    system_ext_specific: true,
+    filename_from_src: true,
+    sub_dir: "sysconfig",
 }
 
 prebuilt_etc_xml {

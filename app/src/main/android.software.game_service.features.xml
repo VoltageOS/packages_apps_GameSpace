@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <unavailable-feature name="android.software.game_service" />
+    <unavailable-feature name="com.google.android.feature.GMS_GAME_SERVICE" />
+</config>
